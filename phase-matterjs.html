@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng Thí Nghiệm Mô Phỏng Chuyển Thể</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 20px;
+            height: 80vh;
+        }
+
+        .control-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .substance-selector h3 {
+            color: #3b82f6;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .substance-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .substance-btn {
+            padding: 12px 15px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .substance-btn.h2o {
+            border-color: #0ea5e9;
+        }
+        .substance-btn.h2o.active {
+            background: #0ea5e9;
+        }
+
+        .substance-btn.fe {
+            border-color: #6b7280;
+        }
+        .substance-btn.fe.active {
+            background: #6b7280;
+        }
+
+        .substance-btn.ne {
+            border-color: #f97316;
+        }
+        .substance-btn.ne.active {
+            background: #f97316;
+        }
+
+        .temperature-control h3 {
+            color: #3b82f6;
+            margin-bottom: 15px;
+        }
+
+        .temp-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .temp-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .temp-unit-switch {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .unit-btn {
+            padding: 8px 15px;
+            border: none;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .unit-btn.active {
+            background: #3b82f6;
+        }
+
+        .temp-slider {
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(to right, 
+                #1e3a8a 0%, 
+                #3b82f6 25%, 
+                #06b6d4 50%, 
+                #f59e0b 75%, 
+                #ef4444 100%);
+            outline: none;
+            -webkit-appearance: none;
+            margin: 20px 0;
+        }
+
+        .temp-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .phase-indicators {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .phase-indicator {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .phase-indicator.active {
+            background: #3b82f6;
+            transform: scale(1.05);
+        }
+
+        .simulation-area {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.2), rgba(0,0,0,0.6));
+        }
+
+        #simulationCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .substance-info h3 {
+            color: #3b82f6;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .transition-points {
+            margin-top: 25px;
+        }
+
+        .transition-point {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .transition-point.reached {
+            background: rgba(34, 197, 94, 0.3);
+            border-left: 4px solid #22c55e;
+        }
+
+        .motion-description {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .motion-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .energy-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #3b82f6, #06b6d4);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        @keyframes vibrate {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(0.5px, -0.5px); }
+            50% { transform: translate(-0.5px, 0.5px); }
+            75% { transform: translate(0.5px, 0.5px); }
+            100% { transform: translate(0, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Phòng Thí Nghiệm Mô Phỏng Chuyển Thể</h1>
+            <p>Khám phá sự chuyển động phân tử qua các trạng thái vật chất từ 0K đến 4000K</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Panel điều khiển bên trái -->
+            <div class="control-panel">
+                <div class="substance-selector">
+                    <h3>🧪 Chọn Chất</h3>
+                    <div class="substance-buttons">
+                        <button class="substance-btn h2o active" data-substance="h2o">
+                            💧 Nước (H₂O)
+                        </button>
+                        <button class="substance-btn fe" data-substance="fe">
+                            🔩 Sắt (Fe)
+                        </button>
+                        <button class="substance-btn ne" data-substance="ne">
+                            ⚡ Neon (Ne)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="temperature-control">
+                    <h3>🌡️ Nhiệt Độ</h3>
+                    <div class="temp-display">
+                        <div class="temp-value" id="tempValue">0 K</div>
+                        <div class="temp-unit-switch">
+                            <button class="unit-btn active" data-unit="K">K</button>
+                            <button class="unit-btn" data-unit="C">°C</button>
+                        </div>
+                    </div>
+                    <input type="range" class="temp-slider" id="tempSlider" 
+                           min="0" max="4000" value="0" step="1">
+                    <div class="phase-indicators">
+                        <div class="phase-indicator active" id="solidPhase">Rắn</div>
+                        <div class="phase-indicator" id="liquidPhase">Lỏng</div>
+                        <div class="phase-indicator" id="gasPhase">Khí</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khu vực mô phỏng -->
+            <div class="simulation-area">
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Panel thông tin bên phải -->
+            <div class="info-panel">
+                <div class="substance-info">
+                    <h3>📊 Thông Tin Chất</h3>
+                    <div class="info-item">
+                        <span>Chất:</span>
+                        <span id="currentSubstance">Nước (H₂O)</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Trạng thái:</span>
+                        <span id="currentPhase">Rắn</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Số phân tử:</span>
+                        <span id="particleCount">100</span>
+                    </div>
+                </div>
+
+                <div class="transition-points">
+                    <h3>🔥 Điểm Chuyển Thể</h3>
+                    <div class="transition-point" id="meltingPoint">
+                        <span>Nóng chảy:</span>
+                        <span id="meltingTemp">273 K</span>
+                    </div>
+                    <div class="transition-point" id="boilingPoint">
+                        <span>Sôi:</span>
+                        <span id="boilingTemp">373 K</span>
+                    </div>
+                </div>
+
+                <div class="motion-description">
+                    <div class="motion-icon" id="motionIcon">🧊</div>
+                    <div id="motionText">Các phân tử dao động quanh vị trí cân bằng cố định</div>
+                    <div class="energy-bar">
+                        <div class="energy-fill" id="energyFill"></div>
+                    </div>
+                    <small>Năng lượng nhiệt</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PhysicsSimulation {
+            constructor() {
+                this.canvas = document.getElementById('simulationCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // Thiết lập kích thước canvas
+                this.resizeCanvas();
+                window.addEventListener('resize', () => this.resizeCanvas());
+                
+                // Dữ liệu các chất
+                this.substances = {
+                    h2o: {
+                        name: 'Nước (H₂O)',
+                        color: '#0ea5e9', // Xanh nước biển
+                        meltingPoint: 273,
+                        boilingPoint: 373,
+                        mass: 1
+                    },
+                    fe: {
+                        name: 'Sắt (Fe)', 
+                        color: '#6b7280', // Bạc pha đen
+                        meltingPoint: 1811,
+                        boilingPoint: 3134,
+                        mass: 2
+                    },
+                    ne: {
+                        name: 'Neon (Ne)',
+                        color: '#f97316', // Cam
+                        meltingPoint: 24,
+                        boilingPoint: 27,
+                        mass: 0.8
+                    }
+                };
+                
+                this.currentSubstance = 'h2o';
+                this.temperature = 0;
+                this.temperatureUnit = 'K';
+                this.particles = [];
+                this.phase = 'solid';
+                
+                this.initializeParticles();
+                this.setupEventListeners();
+                this.updateDisplay();
+                this.startAnimation();
+            }
+            
+            resizeCanvas() {
+                const container = this.canvas.parentElement;
+                this.canvas.width = container.clientWidth - 4;
+                this.canvas.height = container.clientHeight - 4;
+            }
+            
+            initializeParticles() {
+                this.particles = [];
+                const rows = 10;
+                const cols = 10;
+                const spacing = 30;
+                const startX = (this.canvas.width - (cols - 1) * spacing) / 2;
+                const startY = (this.canvas.height - (rows - 1) * spacing) / 2;
+                
+                for (let i = 0; i < rows; i++) {
+                    for (let j = 0; j < cols; j++) {
+                        const x = startX + j * spacing;
+                        const y = startY + i * spacing;
+                        
+                        this.particles.push({
+                            x: x,
+                            y: y,
+                            originalX: x,
+                            originalY: y,
+                            vx: 0,
+                            vy: 0,
+                            radius: 5,
+                            phase: Math.random() * Math.PI * 2,
+                            oscillationSpeed: 0.02 + Math.random() * 0.01,
+                            transitionProgress: 0
+                        });
+                    }
+                }
+                
+                document.getElementById('particleCount').textContent = this.particles.length;
+            }
+            
+            updateParticleMotion() {
+                const substance = this.substances[this.currentSubstance];
+                const temp = this.temperature;
+                let newPhase = 'solid';
+                
+                // Xác định pha dựa trên nhiệt độ
+                if (temp >= substance.boilingPoint) {
+                    newPhase = 'gas';
+                } else if (temp >= substance.meltingPoint) {
+                    newPhase = 'liquid';
+                }
+                
+                // Cập nhật pha với quá trình chuyển tiếp từ từ
+                if (newPhase !== this.phase) {
+                    this.phase = newPhase;
+                    this.updatePhaseIndicators();
+                }
+                
+                this.particles.forEach((particle, index) => {
+                    const time = Date.now() * 0.001;
+                    
+                    if (temp === 0) {
+                        // Ở 0K, các hạt đứng yên hoàn toàn
+                        particle.x = particle.originalX;
+                        particle.y = particle.originalY;
+                        particle.vx = 0;
+                        particle.vy = 0;
+                        return;
+                    }
+                    
+                    // Tính toán chuyển tiếp pha
+                    let transitionFactor = 1;
+                    if (this.phase === 'liquid' && temp < substance.meltingPoint + 50) {
+                        transitionFactor = (temp - substance.meltingPoint) / 50;
+                    } else if (this.phase === 'gas' && temp < substance.boilingPoint + 100) {
+                        transitionFactor = (temp - substance.boilingPoint) / 100;
+                    }
+                    transitionFactor = Math.max(0, Math.min(1, transitionFactor));
+                    
+                    switch (this.phase) {
+                        case 'solid':
+                            // Dao động quanh vị trí cố định
+                            const amplitude = Math.min(temp / 200, 3);
+                            particle.x = particle.originalX + 
+                                Math.sin(time * particle.oscillationSpeed + particle.phase) * amplitude;
+                            particle.y = particle.originalY + 
+                                Math.cos(time * particle.oscillationSpeed * 1.2 + particle.phase) * amplitude;
+                            break;
+                            
+                        case 'liquid':
+                            // Dao động quanh vị trí không cố định với chuyển tiếp từ từ
+                            const liquidAmplitude = Math.min(temp / 100, 8);
+                            
+                            // Cập nhật vị trí gốc từ từ
+                            const driftSpeed = transitionFactor * 0.5;
+                            particle.originalX += (Math.random() - 0.5) * driftSpeed;
+                            particle.originalY += (Math.random() - 0.5) * driftSpeed;
+                            
+                            // Giữ trong giới hạn
+                            particle.originalX = Math.max(50, Math.min(this.canvas.width - 50, particle.originalX));
+                            particle.originalY = Math.max(50, Math.min(this.canvas.height - 50, particle.originalY));
+                            
+                            particle.x = particle.originalX + 
+                                Math.sin(time * particle.oscillationSpeed + particle.phase) * liquidAmplitude * transitionFactor;
+                            particle.y = particle.originalY + 
+                                Math.cos(time * particle.oscillationSpeed * 0.8 + particle.phase) * liquidAmplitude * transitionFactor;
+                            break;
+                            
+                        case 'gas':
+                            // Chuyển động hỗn loạn với quá trình phá vỡ liên kết từ từ
+                            const gasSpeed = Math.min(temp / 500, 2) * transitionFactor;
+                            
+                            particle.vx += (Math.random() - 0.5) * gasSpeed;
+                            particle.vy += (Math.random() - 0.5) * gasSpeed;
+                            
+                            // Giảm ma sát
+                            particle.vx *= 0.98;
+                            particle.vy *= 0.98;
+                            
+                            particle.x += particle.vx;
+                            particle.y += particle.vy;
+                            
+                            // Phản xạ khi chạm biên
+                            if (particle.x <= particle.radius || particle.x >= this.canvas.width - particle.radius) {
+                                particle.vx *= -0.8;
+                                particle.x = Math.max(particle.radius, Math.min(this.canvas.width - particle.radius, particle.x));
+                            }
+                            if (particle.y <= particle.radius || particle.y >= this.canvas.height - particle.radius) {
+                                particle.vy *= -0.8;
+                                particle.y = Math.max(particle.radius, Math.min(this.canvas.height - particle.radius, particle.y));
+                            }
+                            
+                            // Cập nhật vị trí gốc
+                            particle.originalX = particle.x;
+                            particle.originalY = particle.y;
+                            break;
+                    }
+                    
+                    // Giới hạn vận tốc
+                    const maxVel = 5;
+                    particle.vx = Math.max(-maxVel, Math.min(maxVel, particle.vx));
+                    particle.vy = Math.max(-maxVel, Math.min(maxVel, particle.vy));
+                });
+            }
+            
+            render() {
+                // Xóa canvas
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Vẽ nền gradient dựa trên nhiệt độ
+                const heatLevel = this.temperature / 4000;
+                const gradient = this.ctx.createRadialGradient(
+                    this.canvas.width/2, this.canvas.height/2, 0,
+                    this.canvas.width/2, this.canvas.height/2, Math.max(this.canvas.width, this.canvas.height)
+                );
+                gradient.addColorStop(0, `rgba(${Math.floor(255*heatLevel)}, ${Math.floor(100*heatLevel)}, ${Math.floor(255*(1-heatLevel))}, 0.1)`);
+                gradient.addColorStop(1, `rgba(${Math.floor(255*heatLevel)}, ${Math.floor(100*heatLevel)}, ${Math.floor(255*(1-heatLevel))}, 0.3)`);
+                
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Vẽ các hạt
+                const substance = this.substances[this.currentSubstance];
+                this.ctx.fillStyle = substance.color;
+                
+                this.particles.forEach(particle => {
+                    // Hiệu ứng phát sáng cho khí
+                    if (this.phase === 'gas') {
+                        this.ctx.shadowBlur = 15;
+                        this.ctx.shadowColor = substance.color;
+                    } else {
+                        this.ctx.shadowBlur = 0;
+                    }
+                    
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    
+                    // Vẽ viền
+                    this.ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.stroke();
+                });
+                
+                this.ctx.shadowBlur = 0;
+            }
+            
+            updatePhaseIndicators() {
+                document.querySelectorAll('.phase-indicator').forEach(el => el.classList.remove('active'));
+                
+                const icons = {
+                    solid: '🧊',
+                    liquid: '💧', 
+                    gas: '💨'
+                };
+                
+                const descriptions = {
+                    solid: 'Các phân tử dao động quanh vị trí cân bằng cố định',
+                    liquid: 'Các phân tử dao động quanh vị trí cân bằng không cố định',
+                    gas: 'Các phân tử chuyển động hỗn loạn'
+                };
+                
+                const phaseNames = {
+                    solid: 'Rắn',
+                    liquid: 'Lỏng',
+                    gas: 'Khí'
+                };
+                
+                document.getElementById(`${this.phase}Phase`).classList.add('active');
+                document.getElementById('motionIcon').textContent = icons[this.phase];
+                document.getElementById('motionText').textContent = descriptions[this.phase];
+                document.getElementById('currentPhase').textContent = phaseNames[this.phase];
+            }
+            
+            updateDisplay() {
+                const tempValue = document.getElementById('tempValue');
+                const energyFill = document.getElementById('energyFill');
+                
+                // Hiển thị nhiệt độ
+                if (this.temperatureUnit === 'K') {
+                    tempValue.textContent = `${this.temperature} K`;
+                } else {
+                    tempValue.textContent = `${this.temperature - 273} °C`;
+                }
+                
+                // Cập nhật thanh năng lượng
+                const energyPercent = (this.temperature / 4000) * 100;
+                energyFill.style.width = `${energyPercent}%`;
+                
+                // Cập nhật điểm chuyển thể
+                const substance = this.substances[this.currentSubstance];
+                const meltingPoint = document.getElementById('meltingPoint');
+                const boilingPoint = document.getElementById('boilingPoint');
+                
+                document.getElementById('meltingTemp').textContent = 
+                    this.temperatureUnit === 'K' ? `${substance.meltingPoint} K` : `${substance.meltingPoint - 273} °C`;
+                document.getElementById('boilingTemp').textContent = 
+                    this.temperatureUnit === 'K' ? `${substance.boilingPoint} K` : `${substance.boilingPoint - 273} °C`;
+                
+                meltingPoint.classList.toggle('reached', this.temperature >= substance.meltingPoint);
+                boilingPoint.classList.toggle('reached', this.temperature >= substance.boilingPoint);
+                
+                // Cập nhật thông tin chất
+                document.getElementById('currentSubstance').textContent = substance.name;
+            }
+            
+            setupEventListeners() {
+                // Thanh trượt nhiệt độ
+                document.getElementById('tempSlider').addEventListener('input', (e) => {
+                    this.temperature = parseInt(e.target.value);
+                    this.updateDisplay();
+                });
+                
+                // Chuyển đổi đơn vị nhiệt độ
+                document.querySelectorAll('.unit-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.temperatureUnit = e.target.dataset.unit;
+                        this.updateDisplay();
+                    });
+                });
+                
+                // Chọn chất
+                document.querySelectorAll('.substance-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.substance-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentSubstance = e.target.dataset.substance;
+                        this.initializeParticles();
+                        this.updateDisplay();
+                        this.phase = 'solid';
+                        this.updatePhaseIndicators();
+                    });
+                });
+            }
+            
+            startAnimation() {
+                const animate = () => {
+                    this.updateParticleMotion();
+                    this.render();
+                    requestAnimationFrame(animate);
+                };
+                animate();
+            }
+        }
+        
+        // Khởi tạo mô phỏng khi trang được tải
+        window.addEventListener('load', () => {
+            new PhysicsSimulation();
+        });
+    </script>
+</body>
+</html>
